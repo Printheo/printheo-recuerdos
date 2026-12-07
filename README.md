@@ -1,0 +1,310 @@
+# Printheo Recuerdos — Web navideña
+
+Sitio estático, responsive y sin dependencias pagas para **Printheo Recuerdos**.
+Incluye la identidad visual navideña, las dos promociones solicitadas, reproductores
+de video integrados, enlaces de WhatsApp, información de envíos, preguntas frecuentes
+y datos estructurados para buscadores.
+
+> **Estado:** página publicada en GitHub Pages:
+> **https://titotapiaquiroz-hash.github.io/printheo-recuerdos/**
+> Sigue disponible para revisión local y para moverse a un dominio propio más adelante.
+
+---
+
+## 1. Cómo verla en tu computador
+
+No necesita instalación ni compilación.
+
+### Opción rápida (recomendada)
+
+Desde la carpeta del proyecto:
+
+```bash
+python -m http.server 8080
+```
+
+Abre `http://localhost:8080` en el navegador.
+
+> Abrir `index.html` con doble clic también funciona, pero algunos navegadores bloquean
+> ciertas comprobaciones de archivos locales. Para probar videos y enlaces, usa el servidor local.
+
+---
+
+## 2. Estructura de archivos
+
+```text
+/
+├─ index.html                  Página principal
+├─ styles.css                  Diseño completo y responsive
+├─ script.js                   Menú, animaciones y reproductor de videos
+├─ 404.html                    Página de error personalizada
+├─ favicon-32.png
+├─ apple-touch-icon.png
+├─ site.webmanifest            Iconos y datos de aplicación móvil
+├─ robots.txt                  (dominio pendiente)
+├─ sitemap.xml                 (dominio pendiente)
+├─ netlify.toml                Configuración opcional para Netlify
+├─ _headers                    Cabeceras para Netlify / Cloudflare Pages
+├─ README.md
+├─ CREDITS.md                  Créditos de fotografías, tipografías y muestras
+└─ assets/
+   ├─ fonts/                   Cormorant Garamond + Manrope (locales)
+   ├─ icons/                   Rama de pino decorativa
+   ├─ images/                  Fotos optimizadas, QR, iconos y OG image
+   │  └─ samples/              Portadas de las muestras de video
+   └─ video/                   Muestras MP4 existentes (5)
+```
+
+---
+
+## 3. Canciones de muestra y videos
+
+El sitio tiene **7 espacios de video**. Actualmente hay **5 muestras reales** integradas
+desde los archivos de la web actual de Printheo Recuerdos:
+
+1. Una salsa para Pamela
+2. Cuatro añitos para Theo
+3. Rock para papá Miguel
+4. Camioneros de corazón
+5. Siempre contigo, Abuelo Luis
+
+Las muestras 06 y 07 están como **“Próximamente”**.
+
+### 3.1 Recomendación: usar YouTube
+
+Para las dos muestras restantes —y para el resto a futuro— se recomienda subirlas a YouTube
+(preferentemente como **No listadas**) y pasar los enlaces. El sitio ya está preparado para
+reproducirlas **dentro de la misma página**, en un reproductor emergente, usando
+`youtube-nocookie.com` y carga diferida.
+
+Para activar una muestra de YouTube, edita `index.html` y localiza la tarjeta
+correspondiente (por ejemplo, `Muestra 06`). Agrega el enlace o ID:
+
+```html
+<article class="video-card video-card--pending reveal"
+         data-youtube="https://youtu.be/ID_DEL_VIDEO"
+         data-title="Título real de la canción"
+         data-subtitle="Estilo · Ocasión"
+         data-description="Descripción breve de la historia."
+         data-duration="4:20">
+```
+
+También puedes cambiar el texto visible dentro de `.video-card__copy` y el número.
+El JavaScript detecta el enlace automáticamente, carga la portada de YouTube, activa el
+botón y desbloquea el reproductor.
+
+> No necesitas pegar iframes manualmente.
+
+### 3.2 Si prefieres mantener archivos MP4 locales
+
+1. Copia el archivo en `assets/video/` con un nombre sin espacios, por ejemplo `muestra-6.mp4`.
+2. Copia una portada en `assets/images/samples/`, por ejemplo `muestra-6.webp`.
+3. En la tarjeta de `index.html`, usa:
+
+```html
+<article class="video-card reveal"
+         data-video="assets/video/muestra-6.mp4"
+         data-poster="assets/images/samples/muestra-6.webp"
+         data-title="Título"
+         data-subtitle="Estilo · Ocasión"
+         data-description="Descripción"
+         data-duration="4:20">
+```
+
+4. Asegúrate de que el `<button>` no tenga el atributo `disabled` y actualiza la portada
+   `<img class="video-card__thumb">` si quieres que se vea antes del clic.
+
+**Importante:** los 5 MP4 actuales pesan entre 7 y 13 MB cada uno (unos 52 MB en total).
+La página no los descarga hasta que alguien pulsa una muestra, pero el proyecto pesa eso
+al desplegarse. YouTube es más liviano y se adapta mejor a conexiones móviles. Si usas
+Cloudflare Pages, recuerda que cada archivo debe pesar menos de 25 MiB.
+
+---
+
+## 4. Qué revisar antes de publicar
+
+- [ ] Confirmar si la **Promoción 2** debe decir **10 fotografías** (como pide el brief)
+      o **100 fotografías** (como aparece en la web actual `printheo-recuerdos.titoxi.chatgpt.site`).
+- [ ] Confirmar si se mantienen solo las **2 promociones** del brief o se agregan los
+      planes de “Historia premium” de la web actual.
+- [ ] Reemplazar las fotografías de stock por fotos reales de productos y clientes
+      (las actuales son referenciales).
+- [ ] Completar los datos de **Blue Express** y **Puntos Copec**: tarifas, cobertura y plazos.
+- [ ] Confirmar el correo y el número de WhatsApp.
+- [ ] Agregar las muestras 06 y 07 (YouTube o MP4).
+- [ ] Definir el dominio y actualizar `sitemap.xml`, `robots.txt` y las URLs absolutas
+      de Open Graph.
+- [ ] Hacer una prueba final en un teléfono Android y un iPhone.
+
+### Diferencia detectada con la web actual
+
+La web actual muestra:
+
+- 100 fotografías por $10.000 CLP.
+- Tarjeta musical por $19.990 CLP.
+- Historia premium por $29.990 CLP.
+
+El brief de este proyecto pide:
+
+- **Regalo Musical** por $19.990 CLP, con canción, cuadro A4 con QR, 5 imanes y dedicatoria.
+- **Recuerdos Impresos** por $10.000 CLP, con **10 fotografías de 10 × 15 cm**.
+
+Esta versión respeta el brief. La página ya está publicada; si quieres migrar los planes
+de la web actual, hay que confirmarlo antes de cambiar precios o contenidos.
+
+---
+
+## 5. Envíos
+
+La sección de envíos menciona **Blue Express** y **Puntos Copec**, pero deja
+**tarifa, cobertura y plazo como “Por confirmar”**, tal como se solicitó. No se inventaron
+valores. Antes de publicar, reemplaza esos textos por los datos reales.
+
+---
+
+## 6. Publicación gratuita
+
+El proyecto es estático: no requiere backend ni build. **La versión actual está publicada en
+GitHub Pages:**
+
+**https://titotapiaquiroz-hash.github.io/printheo-recuerdos/**
+
+Repositorio: `https://github.com/titotapiaquiroz-hash/printheo-recuerdos`
+
+Para actualizar el sitio publicado:
+
+```bash
+git add -A
+git commit -m "Actualiza contenido"
+git push
+```
+
+GitHub Pages vuelve a publicar automáticamente en uno o dos minutos.
+
+### Otras opciones gratuitas
+
+#### Netlify
+
+1. Entra a [netlify.com](https://www.netlify.com/).
+2. Crea un sitio nuevo y arrastra la carpeta completa del proyecto, o conecta el repositorio.
+3. Build command: **vacío**.
+4. Publish directory: **`.`** (la raíz).
+5. Cuando tengas dominio, configúralo en *Domain management* y actualiza el sitemap.
+
+`netlify.toml` ya incluye la configuración de publicación y cabeceras.
+
+#### Vercel
+
+1. Importa el repositorio en [vercel.com](https://vercel.com/).
+2. Framework preset: **Other**.
+3. Build command: vacío. Output directory: **`.`**.
+4. Publica.
+
+#### Cloudflare Pages
+
+1. Entra a [pages.cloudflare.com](https://pages.cloudflare.com/).
+2. Conecta el repositorio.
+3. Build command: vacío. Build output directory: **/**.
+4. Publica. El archivo `_headers` aplica las cabeceras de seguridad y caché.
+
+> La página ya fue autorizada y publicada. Si se migra a otro dominio, hay que actualizar
+> canonical, Open Graph, `robots.txt` y `sitemap.xml`.
+
+---
+
+## 7. SEO y redes sociales
+
+Ya están incluidos:
+
+- `<title>` y meta description orientados a la búsqueda.
+- Open Graph y Twitter Card con URLs absolutas.
+- Datos estructurados `Store` + dos ofertas en CLP, con `url` e `image` absolutas.
+- Enlace `canonical` apuntando a la URL publicada.
+- HTML semántico, textos alternativos y jerarquía de encabezados.
+- Imagen Open Graph de 1200 × 630 (`assets/images/og-printheo.jpg`).
+- `robots.txt` y `sitemap.xml` actualizados con la URL publicada.
+
+**Recomendado después de publicar:**
+
+1. Enviar `https://titotapiaquiroz-hash.github.io/printheo-recuerdos/sitemap.xml`
+   en Google Search Console.
+2. Compartir el enlace en WhatsApp y redes para comprobar la vista previa (Open Graph).
+3. Si se usa un dominio propio, actualizar canonical, Open Graph, `robots.txt` y `sitemap.xml`.
+4. A futuro, mover los videos a YouTube para no gastar el ancho de banda de GitHub Pages.
+
+---
+
+## 8. Cómo editar contenido
+
+- **Precios y textos de promociones:** busca `Regalo Musical`, `Recuerdos Impresos` o
+  `19.990` en `index.html`.
+- **WhatsApp:** todas las URLs usan `https://wa.me/56987326010?text=...`. Si cambia el
+  número o el mensaje inicial, reemplaza todas las apariciones.
+- **Correo:** busca `regala.cancion.vida@gmail.com`.
+- **Colores y tipografías:** variables CSS al inicio de `styles.css`.
+- **Video de cada muestra:** atributos `data-video`, `data-youtube`, `data-poster`,
+  `data-title`, `data-subtitle`, `data-description` y `data-duration` en `index.html`.
+
+No hay formulario ni base de datos: los pedidos se reciben por WhatsApp y correo, que es
+lo que pide el brief. Si más adelante quieres un formulario, se puede agregar un servicio
+gratuito o un backend aparte.
+
+---
+
+## 9. Pruebas realizadas
+
+Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080`).
+
+### Contenido y enlaces
+
+- 17 enlaces de WhatsApp, todos con el número **+56987326010** y el mensaje exacto
+  «Hola, quiero conocer las promociones navideñas de Printheo Recuerdos».
+- 4 enlaces `mailto:` al correo **regala.cancion.vida@gmail.com**.
+- Precios y cantidades exactos: **$19.990** (1 canción, cuadro A4 con QR, 5 imanes,
+  dedicatoria) y **$10.000** (10 fotos de 10 × 15 cm). Sin rastros de 100 fotos,
+  $29.990 ni otros transportistas.
+- 8 anclas internas (`#inicio`, `#promociones`, `#como-funciona`, `#canciones`,
+  `#envios`, `#preguntas`, `#contacto`, `#contenido`), todas con destino existente.
+- Sin IDs duplicados y sin referencias `aria-*` rotas.
+
+### Archivos y multimedia
+
+- 30 imágenes verificadas: todas existen, decodifican y tienen `width`/`height`.
+  Las que no se ven en la primera pantalla usan `loading="lazy"`; se comprobó que
+  cargan al hacer scroll.
+- 5 videos MP4 reales cargan y reproducen: Pamela 4:15, Theo 4:40, Miguel 4:56,
+  Camioneros 5:14, Luis 3:41 (1280 × 720).
+- Reproductor: abre con clic, autoplay, controles nativos, cierre con botón y con
+  `Escape`, y limpia el `<video>` al cerrar. Las tarjetas «Próximamente» siguen
+  deshabilitadas y no abren el diálogo.
+- Ruta YouTube probada con un ID temporal en un archivo aparte (ya eliminado):
+  el botón se activa, carga la portada de YouTube y crea el iframe de
+  `youtube-nocookie.com`, que se destruye al cerrar.
+- Los MP4 no se descargan hasta pulsar una tarjeta: la página abre liviana y el peso
+  de los videos (unos 52 MB en total) queda para el momento de reproducir.
+
+### Responsive y accesibilidad
+
+- Revisión visual a 1440, 800, 390 y 320 px: sin desbordamiento horizontal.
+- Grilla de videos: 4 + 3 centrada en escritorio, 2 columnas en tablet y 1 en móvil.
+- Menú móvil: abre y cierra, bloquea el scroll, enfoca el botón de cierre,
+  atrapa el foco en ambos sentidos, se cierra con `Escape`, restaura el foco en el
+  botón de apertura y vuelve a aplicar `inert`.
+- Botón flotante de WhatsApp oculto al inicio en móvil y visible tras hacer scroll.
+- Lighthouse: **Accesibilidad 100, Buenas prácticas 100, SEO 100**.
+  Se corrigieron contrastes de dorado y del pie de página, orden de encabezados y
+  nombres accesibles de botones y tarjetas.
+- Estilos de movimiento reducido y de impresión incluidos.
+
+### Pendiente de probar / completar
+
+- Prueba final en un **Android real** y un **iPhone real** (solo se emuló el ancho).
+- Medición de rendimiento (Core Web Vitals) en un servidor real.
+- Muestras **06 y 07**.
+- Datos definitivos de envío, fotos reales, dominio y autorización de publicación.
+
+---
+
+## 10. Créditos
+
+Ver `CREDITS.md`.

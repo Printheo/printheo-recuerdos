@@ -1,0 +1,27 @@
+{
+  "name": "Printheo Recuerdos",
+  "short_name": "Printheo",
+  "description": "Regalos personalizados con fotografía, canción y código QR. Regala tu historia en música.",
+  "lang": "es-CL",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6ED",
+  "theme_color": "#0B2F23",
+  "icons": [
+    {
+      "src": "assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
