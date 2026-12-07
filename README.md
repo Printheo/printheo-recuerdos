@@ -121,7 +121,9 @@ Cloudflare Pages, recuerda que cada archivo debe pesar menos de 25 MiB.
 
 ---
 
-## 4. Qué revisar antes de publicar
+## 4. Pendientes antes de la campaña definitiva
+
+La página ya está publicada, pero estos puntos conviene resolverlos antes de difundirla masivamente:
 
 - [ ] Confirmar si la **Promoción 2** debe decir **10 fotografías** (como pide el brief)
       o **100 fotografías** (como aparece en la web actual `printheo-recuerdos.titoxi.chatgpt.site`).
@@ -130,10 +132,10 @@ Cloudflare Pages, recuerda que cada archivo debe pesar menos de 25 MiB.
 - [ ] Reemplazar las fotografías de stock por fotos reales de productos y clientes
       (las actuales son referenciales).
 - [ ] Completar los datos de **Blue Express** y **Puntos Copec**: tarifas, cobertura y plazos.
-- [ ] Confirmar el correo y el número de WhatsApp.
+- [x] Correo y número de WhatsApp confirmados en el brief.
 - [ ] Agregar las muestras 06 y 07 (YouTube o MP4).
-- [ ] Definir el dominio y actualizar `sitemap.xml`, `robots.txt` y las URLs absolutas
-      de Open Graph.
+- [ ] Opcional: dominio propio. Si se agrega, actualizar `sitemap.xml`, `robots.txt`,
+      canonical y las URLs absolutas de Open Graph.
 - [ ] Hacer una prueba final en un teléfono Android y un iPhone.
 
 ### Diferencia detectada con la web actual
@@ -296,12 +298,20 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
   nombres accesibles de botones y tarjetas.
 - Estilos de movimiento reducido y de impresión incluidos.
 
+### Publicación
+
+- Sitio publicado y verificado en **https://titotapiaquiroz-hash.github.io/printheo-recuerdos/**
+  (HTTP 200).
+- CSS, imágenes, manifest y los 5 videos MP4 responden con el tipo de contenido correcto.
+- La página **404 personalizada** también se sirve en rutas inexistentes.
+- Consola del navegador sin errores en la versión pública.
+
 ### Pendiente de probar / completar
 
 - Prueba final en un **Android real** y un **iPhone real** (solo se emuló el ancho).
 - Medición de rendimiento (Core Web Vitals) en un servidor real.
 - Muestras **06 y 07**.
-- Datos definitivos de envío, fotos reales, dominio y autorización de publicación.
+- Datos definitivos de envío, fotos reales y, opcionalmente, un dominio propio.
 
 ---
 
