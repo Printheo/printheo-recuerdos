@@ -6,7 +6,7 @@ de video integrados, enlaces de WhatsApp, información de envíos, preguntas fre
 y datos estructurados para buscadores.
 
 > **Estado:** página publicada en GitHub Pages:
-> **https://titotapiaquiroz-hash.github.io/printheo-recuerdos/**
+> **https://printheo.github.io/printheo-recuerdos/**
 > Sigue disponible para revisión local y para moverse a un dominio propio más adelante.
 
 ---
@@ -169,9 +169,9 @@ valores. Antes de publicar, reemplaza esos textos por los datos reales.
 El proyecto es estático: no requiere backend ni build. **La versión actual está publicada en
 GitHub Pages:**
 
-**https://titotapiaquiroz-hash.github.io/printheo-recuerdos/**
+**https://printheo.github.io/printheo-recuerdos/**
 
-Repositorio: `https://github.com/titotapiaquiroz-hash/printheo-recuerdos`
+Repositorio: `https://github.com/printheo/printheo-recuerdos`
 
 Para actualizar el sitio publicado:
 
@@ -228,7 +228,7 @@ Ya están incluidos:
 
 **Recomendado después de publicar:**
 
-1. Enviar `https://titotapiaquiroz-hash.github.io/printheo-recuerdos/sitemap.xml`
+1. Enviar `https://printheo.github.io/printheo-recuerdos/sitemap.xml`
    en Google Search Console.
 2. Compartir el enlace en WhatsApp y redes para comprobar la vista previa (Open Graph).
 3. Si se usa un dominio propio, actualizar canonical, Open Graph, `robots.txt` y `sitemap.xml`.
@@ -300,7 +300,7 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
 
 ### Publicación
 
-- Sitio publicado y verificado en **https://titotapiaquiroz-hash.github.io/printheo-recuerdos/**
+- Sitio publicado y verificado en **https://printheo.github.io/printheo-recuerdos/**
   (HTTP 200).
 - CSS, imágenes, manifest y los 5 videos MP4 responden con el tipo de contenido correcto.
 - La página **404 personalizada** también se sirve en rutas inexistentes.
