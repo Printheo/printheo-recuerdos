@@ -1,9 +1,9 @@
 # Printheo Recuerdos — Web navideña
 
 Sitio estático, responsive y sin dependencias pagas para **Printheo Recuerdos**.
-Incluye la identidad visual navideña, las dos promociones solicitadas, reproductores
-de video integrados, enlaces de WhatsApp, información de envíos, preguntas frecuentes
-y datos estructurados para buscadores.
+Incluye la identidad visual navideña (**rojo, dorado y crema**), las dos promociones,
+un **formulario de captación en un solo paso**, reproductores de video integrados, enlaces de
+WhatsApp, información de envíos, preguntas frecuentes y datos estructurados para buscadores.
 
 > **Estado:** página publicada en GitHub Pages:
 > **https://printheo.github.io/printheo-recuerdos/**
@@ -34,15 +34,15 @@ Abre `http://localhost:8080` en el navegador.
 
 ```text
 /
-├─ index.html                  Página principal
-├─ styles.css                  Diseño completo y responsive
-├─ script.js                   Menú, animaciones y reproductor de videos
+├─ index.html                  Página principal (incluye el formulario de pedido)
+├─ styles.css                  Diseño completo, tema navideño y responsive
+├─ script.js                   Menú, animaciones, videos y lógica del formulario
 ├─ 404.html                    Página de error personalizada
 ├─ favicon-32.png
 ├─ apple-touch-icon.png
 ├─ site.webmanifest            Iconos y datos de aplicación móvil
-├─ robots.txt                  (dominio pendiente)
-├─ sitemap.xml                 (dominio pendiente)
+├─ robots.txt                  Sitemap publicado
+├─ sitemap.xml                 URL de GitHub Pages
 ├─ netlify.toml                Configuración opcional para Netlify
 ├─ _headers                    Cabeceras para Netlify / Cloudflare Pages
 ├─ README.md
@@ -59,26 +59,27 @@ Abre `http://localhost:8080` en el navegador.
 
 ## 3. Canciones de muestra y videos
 
-El sitio tiene **7 espacios de video**. Actualmente hay **5 muestras reales** integradas
-desde los archivos de la web actual de Printheo Recuerdos:
+El sitio tiene **7 espacios de video**. Actualmente hay **6 muestras reales** integradas:
 
 1. Una salsa para Pamela
 2. Cuatro añitos para Theo
 3. Rock para papá Miguel
 4. Camioneros de corazón
 5. Siempre contigo, Abuelo Luis
+6. Nuestra canción, Romina y Felipe (YouTube: `gmLlTfSfI6o`)
 
-Las muestras 06 y 07 están como **“Próximamente”**.
+La **muestra 07** sigue como **“Próximamente”**. La 06 se reproduce desde YouTube con
+portada local en `assets/images/samples/romina.jpg`.
 
 ### 3.1 Recomendación: usar YouTube
 
-Para las dos muestras restantes —y para el resto a futuro— se recomienda subirlas a YouTube
+Para la muestra restante —y para el resto a futuro— se recomienda subirlas a YouTube
 (preferentemente como **No listadas**) y pasar los enlaces. El sitio ya está preparado para
 reproducirlas **dentro de la misma página**, en un reproductor emergente, usando
 `youtube-nocookie.com` y carga diferida.
 
 Para activar una muestra de YouTube, edita `index.html` y localiza la tarjeta
-correspondiente (por ejemplo, `Muestra 06`). Agrega el enlace o ID:
+correspondiente (por ejemplo, `Muestra 07`). Agrega el enlace o ID:
 
 ```html
 <article class="video-card video-card--pending reveal"
@@ -125,6 +126,11 @@ Cloudflare Pages, recuerda que cada archivo debe pesar menos de 25 MiB.
 
 La página ya está publicada, pero estos puntos conviene resolverlos antes de difundirla masivamente:
 
+- [x] **Regalo Musical a $15.000 CLP** como oferta de Navidad (antes $19.990), con
+      1 canción, cuadro A4 con QR, 5 imanes y dedicatoria.
+- [ ] Activar el envío del formulario: pegar una clave de **Web3Forms** en
+      `ORDER_CONFIG.web3formsKey` (`script.js`) o completar la activación de
+      **FormSubmit** con el primer envío (ver sección 5).
 - [ ] Confirmar si la **Promoción 2** debe decir **10 fotografías** (como pide el brief)
       o **100 fotografías** (como aparece en la web actual `printheo-recuerdos.titoxi.chatgpt.site`).
 - [ ] Confirmar si se mantienen solo las **2 promociones** del brief o se agregan los
@@ -133,7 +139,8 @@ La página ya está publicada, pero estos puntos conviene resolverlos antes de d
       (las actuales son referenciales).
 - [ ] Completar los datos de **Blue Express** y **Puntos Copec**: tarifas, cobertura y plazos.
 - [x] Correo y número de WhatsApp confirmados en el brief.
-- [ ] Agregar las muestras 06 y 07 (YouTube o MP4).
+- [x] **Muestra 06** activada con YouTube («Nuestra canción, Romina y Felipe»).
+- [ ] Agregar la **muestra 07** (YouTube o MP4).
 - [ ] Opcional: dominio propio. Si se agrega, actualizar `sitemap.xml`, `robots.txt`,
       canonical y las URLs absolutas de Open Graph.
 - [ ] Hacer una prueba final en un teléfono Android y un iPhone.
@@ -146,17 +153,70 @@ La web actual muestra:
 - Tarjeta musical por $19.990 CLP.
 - Historia premium por $29.990 CLP.
 
-El brief de este proyecto pide:
+Esta versión usa la **oferta de Navidad autorizada**:
 
-- **Regalo Musical** por $19.990 CLP, con canción, cuadro A4 con QR, 5 imanes y dedicatoria.
+- **Regalo Musical** por **$15.000 CLP** (antes $19.990), con canción, cuadro A4 con QR,
+  5 imanes y dedicatoria.
 - **Recuerdos Impresos** por $10.000 CLP, con **10 fotografías de 10 × 15 cm**.
 
-Esta versión respeta el brief. La página ya está publicada; si quieres migrar los planes
-de la web actual, hay que confirmarlo antes de cambiar precios o contenidos.
+Si quieres volver al precio anterior o migrar los planes de la web actual, hay que
+cambiarlo en `index.html` (tarjetas, formulario y JSON-LD) y confirmarlo antes de publicar.
 
 ---
 
-## 5. Envíos
+## 5. Formulario de pedido
+
+La sección **Pedido** (`#pedido`, entre “Cómo funciona” y “Ocasiones”) tiene un formulario
+de captación en **un solo paso**, sin backend:
+
+- **Promoción:** Regalo Musical ($15.000, por defecto) o Recuerdos Impresos ($10.000).
+- **Obligatorios:** nombre, WhatsApp, para quién es y consentimiento.
+- **Opcionales:** ocasión, correo y una frase sobre lo que quiere regalar.
+
+La idea es captar al cliente con el mínimo de datos y luego coordinar por WhatsApp la
+historia, el estilo y la foto. El formulario es el gancho; la conversación completa el brief.
+
+Detalles de funcionamiento:
+
+- Valida campo por campo, con mensajes en español y foco en el primer error.
+- Guarda un borrador en `localStorage` mientras se escribe (no se envía nada hasta pulsar
+  **“Quiero mi canción”**).
+- Genera un **código de pedido** con formato `PR-YYMMDD-XX`.
+- Al enviar, muestra una pantalla de éxito con el código y un botón
+  **“Continuar por WhatsApp”** con el mensaje ya escrito.
+- Si el envío falla, ofrece un enlace a WhatsApp con los datos ya completados.
+- Incluye un campo trampa (`_honey`) contra bots y una política de datos en `<details>`.
+
+### 5.1 Activar el envío al correo
+
+El destino es **regala.cancion.vida@gmail.com**. Hay dos caminos:
+
+**Opción A — FormSubmit (ya configurada, requiere activación):**
+el formulario envía a `https://formsubmit.co/ajax/regala.cancion.vida@gmail.com`.
+La primera vez, FormSubmit manda un correo de activación: hay que abrirlo y confirmar.
+Después de eso, los pedidos llegan a la bandeja.
+
+**Opción B — Web3Forms (recomendada para producción):**
+
+1. Crear una clave gratuita en <https://web3forms.com> con el correo del negocio.
+2. Pegar la clave en `script.js`:
+
+```js
+const ORDER_CONFIG = {
+  web3formsKey: "TU_CLAVE_AQUI",
+  fallbackEmail: "regala.cancion.vida@gmail.com",
+  whatsapp: "56987326010"
+};
+```
+
+Si hay clave, el formulario usa Web3Forms; si está vacía, sigue usando FormSubmit.
+
+> **Prueba:** envía un pedido real de prueba y confirma que llega al correo. El código de
+> pedido permite reconocerlo.
+
+---
+
+## 6. Envíos
 
 La sección de envíos menciona **Blue Express** y **Puntos Copec**, pero deja
 **tarifa, cobertura y plazo como “Por confirmar”**, tal como se solicitó. No se inventaron
@@ -164,7 +224,7 @@ valores. Antes de publicar, reemplaza esos textos por los datos reales.
 
 ---
 
-## 6. Publicación gratuita
+## 7. Publicación gratuita
 
 El proyecto es estático: no requiere backend ni build. **La versión actual está publicada en
 GitHub Pages:**
@@ -214,7 +274,7 @@ GitHub Pages vuelve a publicar automáticamente en uno o dos minutos.
 
 ---
 
-## 7. SEO y redes sociales
+## 8. SEO y redes sociales
 
 Ya están incluidos:
 
@@ -236,24 +296,27 @@ Ya están incluidos:
 
 ---
 
-## 8. Cómo editar contenido
+## 9. Cómo editar contenido
 
 - **Precios y textos de promociones:** busca `Regalo Musical`, `Recuerdos Impresos` o
-  `19.990` en `index.html`.
+  `15.000` en `index.html` (también están en el formulario y en el JSON-LD).
 - **WhatsApp:** todas las URLs usan `https://wa.me/56987326010?text=...`. Si cambia el
   número o el mensaje inicial, reemplaza todas las apariciones.
 - **Correo:** busca `regala.cancion.vida@gmail.com`.
-- **Colores y tipografías:** variables CSS al inicio de `styles.css`.
+- **Colores y tipografías:** variables CSS al inicio de `styles.css`. La paleta navideña
+  vive en `--forest-*` (rojos), `--gold-*` y `--cream`.
 - **Video de cada muestra:** atributos `data-video`, `data-youtube`, `data-poster`,
   `data-title`, `data-subtitle`, `data-description` y `data-duration` en `index.html`.
+- **Formulario:** campos en `#order-form` (`index.html`) y lógica en `script.js`
+  (validación, borrador, código de pedido y envío).
 
-No hay formulario ni base de datos: los pedidos se reciben por WhatsApp y correo, que es
-lo que pide el brief. Si más adelante quieres un formulario, se puede agregar un servicio
-gratuito o un backend aparte.
+El formulario envía los pedidos a **regala.cancion.vida@gmail.com** con Web3Forms o
+FormSubmit (ver sección 5.1). Las fotos se piden por WhatsApp al finalizar, con el código
+de pedido incluido en el mensaje.
 
 ---
 
-## 9. Pruebas realizadas
+## 10. Pruebas realizadas
 
 Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080`).
 
@@ -262,12 +325,23 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
 - 17 enlaces de WhatsApp, todos con el número **+56987326010** y el mensaje exacto
   «Hola, quiero conocer las promociones navideñas de Printheo Recuerdos».
 - 4 enlaces `mailto:` al correo **regala.cancion.vida@gmail.com**.
-- Precios y cantidades exactos: **$19.990** (1 canción, cuadro A4 con QR, 5 imanes,
-  dedicatoria) y **$10.000** (10 fotos de 10 × 15 cm). Sin rastros de 100 fotos,
-  $29.990 ni otros transportistas.
+- Precios y cantidades exactos: **$15.000** (oferta de Navidad, antes $19.990: 1 canción,
+  cuadro A4 con QR, 5 imanes, dedicatoria) y **$10.000** (10 fotos de 10 × 15 cm).
+  Sin rastros de 100 fotos, $29.990 ni otros transportistas.
 - 8 anclas internas (`#inicio`, `#promociones`, `#como-funciona`, `#canciones`,
   `#envios`, `#preguntas`, `#contacto`, `#contenido`), todas con destino existente.
 - Sin IDs duplicados y sin referencias `aria-*` rotas.
+
+### Formulario de pedido
+
+- Con el formulario vacío, **Quiero mi canción** marca los 4 campos obligatorios
+  (nombre, WhatsApp, para quién y consentimiento) y muestra el mensaje de cada uno.
+- Los campos opcionales (ocasión, correo y mensaje) **no bloquean** el envío.
+- Se probó con el envío interceptado: genera el código `PR-YYMMDD-XX`, muestra la
+  pantalla de éxito, arma el mensaje de WhatsApp con el código y borra el borrador.
+- El borrador se guarda mientras se escribe y se restaura al volver a la página.
+- El selector de promoción actualiza el detalle de lo incluido y usa $15.000 por defecto.
+- Envío real pendiente de activación (Web3Forms o FormSubmit): ver sección 5.1.
 
 ### Archivos y multimedia
 
@@ -277,17 +351,20 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
 - 5 videos MP4 reales cargan y reproducen: Pamela 4:15, Theo 4:40, Miguel 4:56,
   Camioneros 5:14, Luis 3:41 (1280 × 720).
 - Reproductor: abre con clic, autoplay, controles nativos, cierre con botón y con
-  `Escape`, y limpia el `<video>` al cerrar. Las tarjetas «Próximamente» siguen
-  deshabilitadas y no abren el diálogo.
-- Ruta YouTube probada con un ID temporal en un archivo aparte (ya eliminado):
-  el botón se activa, carga la portada de YouTube y crea el iframe de
-  `youtube-nocookie.com`, que se destruye al cerrar.
+  `Escape`, y limpia el `<video>` al cerrar. La tarjeta «Próximamente» sigue
+  deshabilitada y no abre el diálogo.
+- La muestra 06 abre un iframe de `youtube-nocookie.com` con el video `gmLlTfSfI6o`,
+  que se destruye al cerrar; usa portada local y carga diferida.
 - Los MP4 no se descargan hasta pulsar una tarjeta: la página abre liviana y el peso
   de los videos (unos 52 MB en total) queda para el momento de reproducir.
 
 ### Responsive y accesibilidad
 
+- Rediseño **rojo, dorado y crema** tomado del flyer navideño: hero rojo, franja dorada,
+  botones metálicos, bolas, luces y gorro de Papá Noel sobre el cuadro.
+- Precio de oferta destacado con cinta dorada ($15.000) y texto “Antes $19.990”.
 - Revisión visual a 1440, 800, 390 y 320 px: sin desbordamiento horizontal.
+- Formulario: una columna en móvil, dos en escritorio, y botones a ancho completo.
 - Grilla de videos: 4 + 3 centrada en escritorio, 2 columnas en tablet y 1 en móvil.
 - Menú móvil: abre y cierra, bloquea el scroll, enfoca el botón de cierre,
   atrapa el foco en ambos sentidos, se cierra con `Escape`, restaura el foco en el
@@ -310,11 +387,11 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
 
 - Prueba final en un **Android real** y un **iPhone real** (solo se emuló el ancho).
 - Medición de rendimiento (Core Web Vitals) en un servidor real.
-- Muestras **06 y 07**.
+- Muestras **07**.
 - Datos definitivos de envío, fotos reales y, opcionalmente, un dominio propio.
 
 ---
 
-## 10. Créditos
+## 11. Créditos
 
 Ver `CREDITS.md`.

@@ -23,8 +23,12 @@ Las portadas y los archivos MP4 de las cinco muestras integradas provienen de la
 pública actual de Printheo Recuerdos:
 `https://printheo-recuerdos.titoxi.chatgpt.site/`.
 
-Fueron incorporados a este proyecto por pedido del negocio. Las muestras 06 y 07 quedan
-pendientes de recibir.
+La **muestra 06** se reproduce desde YouTube: «Nuestra Canción Romina y Felipe (romance)»,
+canal **Regala una Canción** (`https://www.youtube.com/watch?v=gmLlTfSfI6o`). Su portada
+local (`assets/images/samples/romina.jpg`) corresponde a la miniatura de ese video.
+
+Fueron incorporadas a este proyecto por pedido del negocio. La **muestra 07** queda
+pendiente de recibir.
 
 ## Tipografías
 

@@ -370,4 +370,378 @@
   }
 
   prepareYoutubeCards();
+
+  /* ---------- Formulario de pedido ---------- */
+
+  /*
+   * Entrega de los pedidos:
+   * 1) Crea una clave gratuita en https://web3forms.com con el correo
+   *    regala.cancion.vida@gmail.com y pégala en `web3formsKey`.
+   * 2) Si queda vacía, el formulario usa FormSubmit.co, que no requiere
+   *    configuración pero exige activar el correo la primera vez que llega
+   *    un pedido (revisa la bandeja de entrada y haz clic en el enlace).
+   */
+  const ORDER_CONFIG = {
+    web3formsKey: "",
+    fallbackEmail: "regala.cancion.vida@gmail.com",
+    whatsapp: "56987326010"
+  };
+
+  const orderForm = document.getElementById("order-form");
+
+  if (orderForm) {
+    const successPanel = document.getElementById("order-success");
+    const statusEl = orderForm.querySelector("[data-status]");
+    const submitBtn = orderForm.querySelector("[data-submit]");
+    const newOrderBtn = document.getElementById("order-new");
+    const honey = orderForm.querySelector('[name="_honey"]');
+    const promoDetail = document.getElementById("of-promo-detail");
+    const PROMO_DETAILS = {
+      "Regalo Musical · $15.000": "Canción + cuadro A4 con foto y QR + 5 imanes + tarjeta de dedicatoria.",
+      "Recuerdos Impresos · $10.000": "10 fotos impresas de 10 × 15 cm."
+    };
+    const DRAFT_KEY = "printheo-lead-draft-v2";
+    let saveTimer = null;
+
+    function fieldOf(control) {
+      return control.closest(".field");
+    }
+
+    function setError(control, message) {
+      const field = fieldOf(control);
+      if (!field) return;
+      field.classList.toggle("has-error", Boolean(message));
+      if (control.type !== "radio" && control.type !== "checkbox") {
+        control.setAttribute("aria-invalid", message ? "true" : "false");
+      }
+      const errorEl = field.querySelector("[data-error]");
+      if (errorEl) errorEl.textContent = message || "";
+    }
+
+    function validateControl(control) {
+      if (!control || !control.name) return true;
+
+      const value = (control.value || "").trim();
+
+      if (control.type === "checkbox") {
+        if (!control.required) {
+          setError(control, "");
+          return true;
+        }
+        setError(control, control.checked ? "" : control.dataset.msg || "Marca esta casilla.");
+        return control.checked;
+      }
+
+      if (control.required && !value) {
+        setError(control, control.dataset.msg || "Este campo es obligatorio.");
+        return false;
+      }
+
+      if (value && control.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+        setError(control, control.dataset.msg || "Revisa el correo: parece incompleto.");
+        return false;
+      }
+
+      if (value && control.type === "tel") {
+        const digits = value.replace(/\D/g, "");
+        if (digits.length < 8 || digits.length > 13) {
+          setError(control, control.dataset.msg || "Revisa el número: debe tener entre 8 y 13 dígitos.");
+          return false;
+        }
+      }
+
+      setError(control, "");
+      return true;
+    }
+
+    function validateForm() {
+      const controls = Array.from(
+        orderForm.querySelectorAll("input, select, textarea")
+      ).filter(function (control) {
+        return control.name && control.name !== "_honey";
+      });
+
+      let firstInvalid = null;
+
+      controls.forEach(function (control) {
+        if (!validateControl(control) && !firstInvalid) firstInvalid = control;
+      });
+
+      return firstInvalid;
+    }
+
+    function refreshCounters() {
+      orderForm.querySelectorAll("[data-count-for]").forEach(function (counter) {
+        const control = orderForm.querySelector('[name="' + counter.dataset.countFor + '"]');
+        if (!control) return;
+        const max = control.maxLength > 0 ? control.maxLength : 0;
+        counter.textContent = control.value.length + " / " + max;
+      });
+      refreshPromoDetail();
+    }
+
+    function refreshPromoDetail() {
+      if (!promoDetail) return;
+      const select = orderForm.querySelector('[name="promocion"]');
+      if (!select) return;
+      promoDetail.textContent = PROMO_DETAILS[select.value] || "";
+    }
+
+    function saveDraft() {
+      try {
+        const data = {};
+        orderForm.querySelectorAll("input, select, textarea").forEach(function (control) {
+          if (!control.name || control.name === "_honey" || control.name === "consentimiento") return;
+          data[control.name] = control.value;
+        });
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+      } catch (error) {
+        /* Sin almacenamiento disponible: el formulario sigue funcionando. */
+      }
+    }
+
+    function restoreDraft() {
+      let data = null;
+      try {
+        data = JSON.parse(window.localStorage.getItem(DRAFT_KEY) || "null");
+      } catch (error) {
+        data = null;
+      }
+      if (!data || typeof data !== "object") return;
+
+      Object.keys(data).forEach(function (name) {
+        const control = orderForm.querySelector('[name="' + name + '"]');
+        if (!control || control.type === "checkbox") return;
+        control.value = data[name];
+      });
+
+      refreshCounters();
+    }
+
+    function makeOrderCode() {
+      const now = new Date();
+      const date =
+        String(now.getFullYear()).slice(-2) +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        String(now.getDate()).padStart(2, "0");
+      const suffix = Math.random().toString(36).slice(2, 4).toUpperCase();
+      return "PR-" + date + "-" + suffix;
+    }
+
+    function valueOf(name) {
+      const control = orderForm.querySelector('[name="' + name + '"]');
+      return control ? String(control.value || "").trim() : "";
+    }
+
+    function buildFields(code) {
+      return {
+        "Código de pedido": code,
+        "Promoción": valueOf("promocion"),
+        "Nombre": valueOf("nombre"),
+        "WhatsApp": valueOf("whatsapp"),
+        "Correo": valueOf("correo") || "No indicado",
+        "Para quién": valueOf("para_quien"),
+        "Ocasión": valueOf("ocasion") || "No indicada",
+        "Mensaje": valueOf("mensaje") || "Sin mensaje",
+        "Origen": "Formulario web · Printheo Recuerdos"
+      };
+    }
+
+    function asyncSend(fields, subject) {
+      if (ORDER_CONFIG.web3formsKey) {
+        return window
+          .fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(
+              Object.assign({}, fields, {
+                access_key: ORDER_CONFIG.web3formsKey,
+                subject: subject,
+                from_name: "Formulario Printheo Recuerdos",
+                botcheck: ""
+              })
+            )
+          })
+          .then(function (response) {
+            return response.json().then(function (data) {
+              if (!response.ok || data.success === false) {
+                throw new Error(data.message || "No se pudo enviar el pedido.");
+              }
+              return data;
+            });
+          });
+      }
+
+      const finalFields = Object.assign({}, fields, {
+        _subject: subject,
+        _template: "table",
+        _captcha: "false"
+      });
+
+      if (fields["Correo"] && fields["Correo"] !== "No indicado") {
+        finalFields._replyto = fields["Correo"];
+      }
+
+      return window
+        .fetch(
+          "https://formsubmit.co/ajax/" + encodeURIComponent(ORDER_CONFIG.fallbackEmail),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(finalFields)
+          }
+        )
+        .then(function (response) {
+          return response.json().then(function (data) {
+            if (!response.ok || data.success === false || data.success === "false") {
+              throw new Error(data.message || "No se pudo enviar el pedido.");
+            }
+            return data;
+          });
+        });
+    }
+
+    function whatsappSummaryHref(fields) {
+      const text =
+        "Hola, quise dejar mis datos en la web pero no se enviaron.\n\n" +
+        "Pedido: " + fields["Promoción"] + "\n" +
+        "Para: " + fields["Para quién"] + "\n" +
+        "Ocasión: " + fields["Ocasión"] + "\n" +
+        "Mensaje: " + fields["Mensaje"] + "\n\n" +
+        "Mi nombre es " + fields["Nombre"] + " y mi WhatsApp es " + fields["WhatsApp"] + ".";
+
+      return "https://wa.me/" + ORDER_CONFIG.whatsapp + "?text=" + encodeURIComponent(text);
+    }
+
+    function showSuccess(code, name, para) {
+      const codeEl = document.getElementById("order-code");
+      if (codeEl) codeEl.textContent = code;
+
+      const nameEl = document.getElementById("order-success-name");
+      if (nameEl && name) nameEl.textContent = name.split(" ")[0];
+
+      const wa = document.getElementById("order-wa");
+      if (wa) {
+        const text =
+          "Hola, acabo de dejar mis datos en la web. Mi código es " +
+          code +
+          ". Quiero mi canción para " +
+          (para || "esa persona especial") +
+          ".";
+        wa.href = "https://wa.me/" + ORDER_CONFIG.whatsapp + "?text=" + encodeURIComponent(text);
+      }
+
+      orderForm.hidden = true;
+      if (successPanel) {
+        successPanel.hidden = false;
+        successPanel.focus();
+        successPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    orderForm.addEventListener("input", function (event) {
+      const control = event.target;
+      if (!control || !control.name) return;
+      refreshCounters();
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(saveDraft, 400);
+      const field = fieldOf(control);
+      if (field && field.classList.contains("has-error")) validateControl(control);
+    });
+
+    orderForm.addEventListener("change", function (event) {
+      const control = event.target;
+      if (!control || !control.name) return;
+      if (control.name === "promocion") refreshPromoDetail();
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(saveDraft, 400);
+      const field = fieldOf(control);
+      if (
+        control.type === "checkbox" ||
+        (field && field.classList.contains("has-error"))
+      ) {
+        validateControl(control);
+      }
+    });
+
+    window.addEventListener("pagehide", saveDraft);
+
+    orderForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (statusEl) statusEl.textContent = "";
+
+      if (honey && honey.value) return;
+
+      const invalid = validateForm();
+
+      if (invalid) {
+        invalid.focus();
+        if (statusEl) {
+          statusEl.textContent = "Revisa los campos marcados en rojo antes de enviar.";
+        }
+        return;
+      }
+
+      const code = makeOrderCode();
+      const fields = buildFields(code);
+      const subject =
+        "Nuevo pedido " + code + " · " + fields["Promoción"] + " · " + fields["Nombre"];
+      const originalHtml = submitBtn ? submitBtn.innerHTML : "";
+
+      if (submitBtn) {
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Enviando…";
+      }
+
+      asyncSend(fields, subject)
+        .then(function () {
+          window.clearTimeout(saveTimer);
+          orderForm.reset();
+          try {
+            window.localStorage.removeItem(DRAFT_KEY);
+          } catch (error) {
+            /* Sin almacenamiento disponible. */
+          }
+          orderForm.querySelectorAll(".has-error").forEach(function (field) {
+            field.classList.remove("has-error");
+          });
+          orderForm.querySelectorAll("[data-error]").forEach(function (errorEl) {
+            errorEl.textContent = "";
+          });
+          refreshCounters();
+          showSuccess(code, fields["Nombre"], fields["Para quién"]);
+        })
+        .catch(function () {
+          if (statusEl) {
+            const link = whatsappSummaryHref(fields);
+            statusEl.innerHTML =
+              'No pudimos enviar el formulario. Revisa tu conexión o <a href="' +
+              link +
+              '" target="_blank" rel="noopener">envíanos tus datos por WhatsApp</a>.';
+          }
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.removeAttribute("aria-busy");
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalHtml;
+          }
+        });
+    });
+
+    if (newOrderBtn) {
+      newOrderBtn.addEventListener("click", function () {
+        if (successPanel) successPanel.hidden = true;
+        orderForm.hidden = false;
+        orderForm.reset();
+        refreshCounters();
+        const first = document.getElementById("of-nombre");
+        if (first) first.focus();
+      });
+    }
+
+    restoreDraft();
+    refreshCounters();
+  }
 })();
