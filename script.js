@@ -371,6 +371,90 @@
 
   prepareYoutubeCards();
 
+  /* ---------- Video de bienvenida ---------- */
+
+  const introVideoSection = document.getElementById("inicio");
+  const introVideo = document.getElementById("intro-video");
+
+  if (introVideoSection && introVideo) {
+    const introSoundButtons = Array.from(document.querySelectorAll("[data-video-sound]"));
+    const introCloseButtons = Array.from(document.querySelectorAll("[data-video-close]"));
+
+    function syncIntroSound() {
+      const muted = introVideo.muted || introVideo.volume === 0;
+      introSoundButtons.forEach(function (button) {
+        button.setAttribute("aria-pressed", String(!muted));
+        button.setAttribute("aria-label", muted ? "Activar el sonido del video" : "Silenciar el video");
+        const label = button.querySelector("[data-video-sound-label]");
+        if (label) label.textContent = muted ? "Activar sonido" : "Silenciar";
+        const use = button.querySelector("use");
+        if (use) use.setAttribute("href", muted ? "#i-mute" : "#i-sound");
+      });
+    }
+
+    function playIntroVideo() {
+      if (reduceMotion) return;
+      const attempt = introVideo.play();
+      if (attempt && typeof attempt.catch === "function") {
+        attempt.catch(function () {
+          /* Autoplay bloqueado (ahorro de batería): quedan los controles visibles. */
+        });
+      }
+    }
+
+    function closeIntroVideo() {
+      introVideo.pause();
+      try {
+        introVideo.currentTime = 0;
+      } catch (error) {
+        /* Si el video aún no cargó, no hay posición que reiniciar. */
+      }
+      introVideoSection.hidden = true;
+      const hero = document.getElementById("hero");
+      if (hero) {
+        /* El enlace "ir al inicio" debe seguir funcionando aunque el video esté oculto. */
+        if (introVideoSection.id === "inicio") {
+          introVideoSection.removeAttribute("id");
+        }
+        hero.id = "inicio";
+        hero.setAttribute("tabindex", "-1");
+        hero.focus({ preventScroll: true });
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+
+    introSoundButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        const shouldMute = !introVideo.muted;
+        introVideo.muted = shouldMute;
+        if (!shouldMute) {
+          if (introVideo.volume === 0) introVideo.volume = 1;
+          if (introVideo.paused) {
+            const attempt = introVideo.play();
+            if (attempt && typeof attempt.catch === "function") {
+              attempt.catch(function () {});
+            }
+          }
+        }
+        syncIntroSound();
+      });
+    });
+
+    introCloseButtons.forEach(function (button) {
+      button.addEventListener("click", closeIntroVideo);
+    });
+
+    introVideoSection.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeIntroVideo();
+    });
+
+    introVideo.addEventListener("volumechange", syncIntroSound);
+    introVideo.addEventListener("loadedmetadata", syncIntroSound);
+
+    syncIntroSound();
+    playIntroVideo();
+  }
+
   /* ---------- Formulario de pedido ---------- */
 
   /*

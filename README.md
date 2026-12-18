@@ -1,9 +1,10 @@
 # Printheo Recuerdos — Web navideña
 
 Sitio estático, responsive y sin dependencias pagas para **Printheo Recuerdos**.
-Incluye la identidad visual navideña (**rojo, dorado y crema**), las dos promociones,
-un **formulario de captación en un solo paso**, reproductores de video integrados, enlaces de
-WhatsApp, información de envíos, preguntas frecuentes y datos estructurados para buscadores.
+Incluye la identidad visual navideña (**rojo, dorado y crema**), un **video de bienvenida
+con reproducción automática** en la parte superior, las dos promociones, un **formulario de
+captación en un solo paso**, reproductores de video integrados, enlaces de WhatsApp,
+información de envíos, preguntas frecuentes y datos estructurados para buscadores.
 
 > **Estado:** página publicada en GitHub Pages:
 > **https://printheo.github.io/printheo-recuerdos/**
@@ -50,16 +51,17 @@ Abre `http://localhost:8080` en el navegador.
 └─ assets/
    ├─ fonts/                   Cormorant Garamond + Manrope (locales)
    ├─ icons/                   Rama de pino decorativa
-   ├─ images/                  Fotos optimizadas, QR, iconos y OG image
+   ├─ images/                  Fotos optimizadas, QR, iconos, OG image y portada del video
    │  └─ samples/              Portadas de las muestras de video
-   └─ video/                   Muestras MP4 existentes (5)
+   └─ video/                   Video de bienvenida + 5 muestras MP4
 ```
 
 ---
 
 ## 3. Canciones de muestra y videos
 
-El sitio tiene **7 espacios de video**. Actualmente hay **6 muestras reales** integradas:
+El sitio tiene **7 espacios de video de muestras** (además del video de bienvenida).
+Actualmente hay **6 muestras reales** integradas:
 
 1. Una salsa para Pamela
 2. Cuatro añitos para Theo
@@ -115,10 +117,29 @@ botón y desbloquea el reproductor.
 4. Asegúrate de que el `<button>` no tenga el atributo `disabled` y actualiza la portada
    `<img class="video-card__thumb">` si quieres que se vea antes del clic.
 
-**Importante:** los 5 MP4 actuales pesan entre 7 y 13 MB cada uno (unos 52 MB en total).
-La página no los descarga hasta que alguien pulsa una muestra, pero el proyecto pesa eso
-al desplegarse. YouTube es más liviano y se adapta mejor a conexiones móviles. Si usas
-Cloudflare Pages, recuerda que cada archivo debe pesar menos de 25 MiB.
+**Importante:** los 5 MP4 de muestras actuales pesan entre 7 y 13 MB cada uno (unos 52 MB
+en total), además del video de bienvenida (8,2 MB), que sí se descarga al abrir la página
+porque se reproduce primero. Las muestras no se descargan hasta que alguien pulsa una
+tarjeta, pero el proyecto pesa eso al desplegarse. YouTube es más liviano y se adapta mejor
+a conexiones móviles. Si usas Cloudflare Pages, recuerda que cada archivo debe pesar menos
+de 25 MiB.
+
+### 3.3 Video de bienvenida (parte superior)
+
+Al entrar a la página, lo primero que aparece bajo la cabecera es el video publicitario
+`assets/video/publicidad-navidad.mp4`, con portada `assets/images/video-promo-poster.jpg`:
+
+- Vertical **1080 × 1920**, 30 fps, H.264 + AAC estéreo, **32 s** y **8,2 MB** (el original
+  entregado pesaba 187 MB; se optimizó para web).
+- **Se reproduce automáticamente** al cargar la página, silenciado (los navegadores no
+  permiten autoplay con sonido). El botón **“Activar sonido”** lo desmutea y **“Saltar
+  video”** lo detiene y deja ver el resto de la página; `Escape` también lo cierra cuando
+  el foco está dentro de la sección.
+- Usa controles nativos, `playsinline` y `preload="auto"`. Si el navegador bloquea el
+  autoplay (p. ej. ahorro de batería en iPhone), quedan la portada y los controles para
+  iniciarlo a mano.
+- Con `prefers-reduced-motion: reduce` no se inicia automáticamente.
+- Al cerrarlo, el enlace “ir al inicio” pasa a apuntar al hero para que siga funcionando.
 
 ---
 
@@ -307,6 +328,10 @@ Ya están incluidos:
   vive en `--forest-*` (rojos), `--gold-*` y `--cream`.
 - **Video de cada muestra:** atributos `data-video`, `data-youtube`, `data-poster`,
   `data-title`, `data-subtitle`, `data-description` y `data-duration` en `index.html`.
+- **Video de bienvenida:** `section.intro-video` en `index.html`, estilos `.intro-video*`
+  en `styles.css` y lógica de autoplay, sonido y cierre en `script.js` (bloque
+  “Video de bienvenida”). Para reemplazarlo, sustituye `assets/video/publicidad-navidad.mp4`
+  y `assets/images/video-promo-poster.jpg` manteniendo el formato vertical.
 - **Formulario:** campos en `#order-form` (`index.html`) y lógica en `script.js`
   (validación, borrador, código de pedido y envío).
 
@@ -343,11 +368,23 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
 - El selector de promoción actualiza el detalle de lo incluido y usa $15.000 por defecto.
 - Envío real pendiente de activación (Web3Forms o FormSubmit): ver sección 5.1.
 
+### Video de bienvenida
+
+- Al cargar la página el video arranca solo, silenciado, en 1080 × 1920 y con 32,1 s de
+  duración. **Activar sonido** lo desmutea y el botón pasa a **Silenciar**; los controles
+  nativos reflejan el estado.
+- **Saltar video** pausa, reinicia, oculta la sección y mueve el foco al hero; `Escape`
+  hace lo mismo cuando el foco está dentro de la sección. Después de cerrar, el enlace
+  “ir al inicio” sigue llevando al hero.
+- Revisado a 1440, 900, 768, 390 y 320 px: los botones de sonido y de saltar quedan
+  visibles al entrar, el marco no se sale de la pantalla y no hay desbordamiento horizontal.
+- Archivo optimizado de 8,2 MB (original: 187 MB), 32 s, H.264/AAC con `faststart`.
+
 ### Archivos y multimedia
 
-- 30 imágenes verificadas: todas existen, decodifican y tienen `width`/`height`.
-  Las que no se ven en la primera pantalla usan `loading="lazy"`; se comprobó que
-  cargan al hacer scroll.
+- 31 imágenes `<img>` verificadas (más la portada del video de bienvenida): todas existen,
+  decodifican y tienen `width`/`height`. Las que no se ven en la primera pantalla usan
+  `loading="lazy"`; se comprobó que cargan al hacer scroll.
 - 5 videos MP4 reales cargan y reproducen: Pamela 4:15, Theo 4:40, Miguel 4:56,
   Camioneros 5:14, Luis 3:41 (1280 × 720).
 - Reproductor: abre con clic, autoplay, controles nativos, cierre con botón y con
@@ -355,8 +392,8 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
   deshabilitada y no abre el diálogo.
 - La muestra 06 abre un iframe de `youtube-nocookie.com` con el video `gmLlTfSfI6o`,
   que se destruye al cerrar; usa portada local y carga diferida.
-- Los MP4 no se descargan hasta pulsar una tarjeta: la página abre liviana y el peso
-  de los videos (unos 52 MB en total) queda para el momento de reproducir.
+- Los MP4 de muestras no se descargan hasta pulsar una tarjeta. El video de bienvenida
+  (8,2 MB) sí se carga al abrir la página porque se reproduce primero.
 
 ### Responsive y accesibilidad
 
@@ -379,13 +416,15 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
 
 - Sitio publicado y verificado en **https://printheo.github.io/printheo-recuerdos/**
   (HTTP 200).
-- CSS, imágenes, manifest y los 5 videos MP4 responden con el tipo de contenido correcto.
+- CSS, imágenes, manifest y los 6 videos MP4 (5 muestras + video de bienvenida) responden
+  con el tipo de contenido correcto.
 - La página **404 personalizada** también se sirve en rutas inexistentes.
 - Consola del navegador sin errores en la versión pública.
 
 ### Pendiente de probar / completar
 
 - Prueba final en un **Android real** y un **iPhone real** (solo se emuló el ancho).
+  Incluye comprobar el autoplay silenciado y el botón de sonido del video en ambos.
 - Medición de rendimiento (Core Web Vitals) en un servidor real.
 - Muestras **07**.
 - Datos definitivos de envío, fotos reales y, opcionalmente, un dominio propio.

@@ -4466,6 +4466,218 @@ em {
   }
 }
 
+/* ---------- Video de bienvenida ---------- */
+
+.intro-video {
+  position: relative;
+  padding: clamp(1rem, 2.5vw, 2rem) 0 clamp(2.2rem, 4.5vw, 3.4rem);
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 220, 130, 0.3);
+  background:
+    radial-gradient(55% 70% at 84% 6%, rgba(255, 220, 130, 0.2), transparent 62%),
+    radial-gradient(120% 140% at 18% 0%, #d40f20 0%, #8c0512 48%, #4a0309 100%);
+  color: #fff6e8;
+}
+
+.intro-video::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 8% 16%, rgba(255, 255, 255, 0.1), transparent 22%),
+    radial-gradient(circle at 94% 82%, rgba(255, 214, 120, 0.12), transparent 24%);
+  pointer-events: none;
+}
+
+.intro-video__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.8rem, 5vw, 4.5rem);
+}
+
+.intro-video__copy {
+  max-width: 33rem;
+}
+
+.intro-video__copy h2 {
+  margin: 0.55rem 0 0.85rem;
+  color: #fff3cf;
+  font-family: var(--serif);
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.intro-video__copy h2 em {
+  color: var(--gold-light);
+  font-style: italic;
+}
+
+.intro-video__lead {
+  margin: 0;
+  color: rgba(255, 246, 232, 0.9);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.intro-video__note {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1.1rem 0 0;
+  color: #ffe9b0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.intro-video__note .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+}
+
+.intro-video__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  justify-self: end;
+}
+
+.intro-video__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.intro-video__sound,
+.intro-video__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.intro-video__sound .icon,
+.intro-video__close .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.intro-video__sound {
+  border: 1px solid #a77c22;
+  background: linear-gradient(180deg, #fff3c9 0%, #eec35f 55%, #c8922a 100%);
+  color: #5c0f16;
+  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.intro-video__close {
+  border: 1px solid rgba(255, 233, 176, 0.6);
+  background: rgba(53, 7, 12, 0.55);
+  color: #fff3cf;
+}
+
+.intro-video__sound:hover,
+.intro-video__close:hover {
+  transform: translateY(-1px);
+}
+
+.intro-video__sound:focus-visible,
+.intro-video__close:focus-visible {
+  outline: 3px solid #ffe9a8;
+  outline-offset: 3px;
+}
+
+.intro-video__frame {
+  --intro-video-h: min(72vh, 760px);
+  width: calc(var(--intro-video-h) * 9 / 16);
+  height: var(--intro-video-h);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 2px solid #d9b24c;
+  border-radius: 26px;
+  background: #160307;
+  box-shadow:
+    0 34px 70px -32px rgba(0, 0, 0, 0.9),
+    0 0 0 6px rgba(255, 224, 150, 0.08);
+}
+
+.intro-video__player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #160307;
+}
+
+.hero:focus {
+  outline: none;
+}
+
+@media (max-width: 920px) {
+  .intro-video {
+    padding-top: 0.9rem;
+  }
+
+  .intro-video__inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .intro-video__stage {
+    order: -1;
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .intro-video__copy {
+    max-width: none;
+    text-align: center;
+  }
+
+  .intro-video__copy .eyebrow {
+    justify-content: center;
+  }
+
+  .intro-video__note {
+    justify-content: center;
+  }
+
+  .intro-video__frame {
+    --intro-video-h: min(68vh, 640px);
+  }
+}
+
+@media (max-width: 420px) {
+  .intro-video__sound,
+  .intro-video__close {
+    padding-inline: 0.7rem;
+    font-size: 0.64rem;
+  }
+}
+
+@media print {
+  .intro-video {
+    display: none !important;
+  }
+}
+
 @media print {
   .topbar,
   .site-header,

@@ -30,6 +30,13 @@ local (`assets/images/samples/romina.jpg`) corresponde a la miniatura de ese vid
 Fueron incorporadas a este proyecto por pedido del negocio. La **muestra 07** queda
 pendiente de recibir.
 
+## Video de bienvenida
+
+El video `assets/video/publicidad-navidad.mp4` («Publicidad final cuadros musicales») fue
+entregado por Printheo Recuerdos para la parte superior del sitio. Se optimizó a
+1080 × 1920, 30 fps y 8,2 MB; su portada es `assets/images/video-promo-poster.jpg`,
+extraída del mismo video.
+
 ## Tipografías
 
 - **Cormorant Garamond** — Christian Thalmann. SIL Open Font License 1.1.

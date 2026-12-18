@@ -156,6 +156,14 @@
     <symbol id="i-close" viewBox="0 0 24 24">
       <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
     </symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24">
+      <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M15.4 8.6a4.6 4.6 0 0 1 0 6.8M18 6a8.2 8.2 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24">
+      <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="m15.5 9.5 4.5 5M20 9.5l-4.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24">
       <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
@@ -261,8 +269,48 @@
   </div>
 
   <main id="contenido">
+    <!-- VIDEO DE BIENVENIDA -->
+    <section class="intro-video" id="inicio" aria-labelledby="intro-video-title">
+      <div class="container intro-video__inner">
+        <div class="intro-video__copy">
+          <p class="eyebrow eyebrow--light">
+            <svg class="icon icon--star" aria-hidden="true"><use href="#i-play"></use></svg>
+            Video de bienvenida
+          </p>
+          <h2 id="intro-video-title">Así se ve un regalo <em>Printheo</em>.</h2>
+          <p class="intro-video__lead">Mira cómo el QR del cuadro hace sonar la canción en el celular. La promo de Navidad te la contamos en 32 segundos.</p>
+          <p class="intro-video__note">
+            <svg class="icon" aria-hidden="true"><use href="#i-mute"></use></svg>
+            Se inicia en silencio: activa el sonido cuando quieras.
+          </p>
+        </div>
+
+        <div class="intro-video__stage">
+          <div class="intro-video__bar">
+            <button class="intro-video__sound" type="button" data-video-sound aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-mute"></use></svg>
+              <span data-video-sound-label>Activar sonido</span>
+            </button>
+            <button class="intro-video__close" type="button" data-video-close aria-label="Saltar el video y continuar en la página">
+              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+              <span>Saltar video</span>
+            </button>
+          </div>
+
+          <div class="intro-video__frame">
+            <video class="intro-video__player" id="intro-video" width="1080" height="1920"
+              poster="assets/images/video-promo-poster.jpg" muted playsinline controls preload="auto"
+              aria-label="Video de presentación de Printheo Recuerdos: cuadros musicales con canción y código QR">
+              <source src="assets/video/publicidad-navidad.mp4" type="video/mp4">
+              Tu navegador no puede reproducir este video. <a href="assets/video/publicidad-navidad.mp4">Descárgalo aquí</a>.
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- HERO -->
-    <section class="hero" id="inicio">
+    <section class="hero" id="hero">
       <div class="hero__bg" aria-hidden="true"></div>
       <div class="hero__lights" aria-hidden="true">
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
