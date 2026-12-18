@@ -377,32 +377,71 @@
   const introVideo = document.getElementById("intro-video");
 
   if (introVideoSection && introVideo) {
-    const introSoundButtons = Array.from(document.querySelectorAll("[data-video-sound]"));
     const introCloseButtons = Array.from(document.querySelectorAll("[data-video-close]"));
+    const introGestureEvents = ["pointerdown", "touchstart", "click", "keydown", "wheel", "scroll"];
+    let introClosed = false;
+    let waitingForUnmuteGesture = false;
 
-    function syncIntroSound() {
-      const muted = introVideo.muted || introVideo.volume === 0;
-      introSoundButtons.forEach(function (button) {
-        button.setAttribute("aria-pressed", String(!muted));
-        button.setAttribute("aria-label", muted ? "Activar el sonido del video" : "Silenciar el video");
-        const label = button.querySelector("[data-video-sound-label]");
-        if (label) label.textContent = muted ? "Activar sonido" : "Silenciar";
-        const use = button.querySelector("use");
-        if (use) use.setAttribute("href", muted ? "#i-mute" : "#i-sound");
+    function isIntroCloseTarget(target) {
+      return !!(target && typeof target.closest === "function" && target.closest("[data-video-close]"));
+    }
+
+    function removeIntroGestureListeners() {
+      introGestureEvents.forEach(function (type) {
+        window.removeEventListener(type, handleFirstIntroGesture, true);
+      });
+    }
+
+    function handleFirstIntroGesture(event) {
+      if (!waitingForUnmuteGesture || introClosed) return;
+      if (isIntroCloseTarget(event.target)) return;
+      if (event.type === "keydown" && event.key === "Escape") return;
+
+      waitingForUnmuteGesture = false;
+      removeIntroGestureListeners();
+      if (introVideo.volume === 0) introVideo.volume = 1;
+      introVideo.muted = false;
+      if (introVideo.paused && !introVideo.ended) {
+        const attempt = introVideo.play();
+        if (attempt && typeof attempt.catch === "function") {
+          attempt.catch(function () {});
+        }
+      }
+    }
+
+    function armIntroUnmuteGesture() {
+      if (waitingForUnmuteGesture || introClosed) return;
+      waitingForUnmuteGesture = true;
+      introGestureEvents.forEach(function (type) {
+        window.addEventListener(type, handleFirstIntroGesture, { capture: true, passive: true });
       });
     }
 
     function playIntroVideo() {
-      if (reduceMotion) return;
+      if (reduceMotion || introClosed) return;
+      if (introVideo.volume === 0) introVideo.volume = 1;
+      introVideo.muted = false;
+
       const attempt = introVideo.play();
       if (attempt && typeof attempt.catch === "function") {
         attempt.catch(function () {
-          /* Autoplay bloqueado (ahorro de batería): quedan los controles visibles. */
+          if (introClosed) return;
+          /* El navegador bloqueó el autoplay con sonido: arranca en silencio y
+             se activa el audio con el primer clic, toque, tecla o desplazamiento. */
+          introVideo.muted = true;
+          const fallback = introVideo.play();
+          if (fallback && typeof fallback.catch === "function") {
+            fallback.catch(function () {});
+          }
+          armIntroUnmuteGesture();
         });
       }
     }
 
     function closeIntroVideo() {
+      introClosed = true;
+      waitingForUnmuteGesture = false;
+      removeIntroGestureListeners();
       introVideo.pause();
       try {
         introVideo.currentTime = 0;
@@ -423,23 +462,6 @@
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     }
 
-    introSoundButtons.forEach(function (button) {
-      button.addEventListener("click", function () {
-        const shouldMute = !introVideo.muted;
-        introVideo.muted = shouldMute;
-        if (!shouldMute) {
-          if (introVideo.volume === 0) introVideo.volume = 1;
-          if (introVideo.paused) {
-            const attempt = introVideo.play();
-            if (attempt && typeof attempt.catch === "function") {
-              attempt.catch(function () {});
-            }
-          }
-        }
-        syncIntroSound();
-      });
-    });
-
     introCloseButtons.forEach(function (button) {
       button.addEventListener("click", closeIntroVideo);
     });
@@ -448,10 +470,14 @@
       if (event.key === "Escape") closeIntroVideo();
     });
 
-    introVideo.addEventListener("volumechange", syncIntroSound);
-    introVideo.addEventListener("loadedmetadata", syncIntroSound);
+    /* Si se activa el sonido desde los controles nativos, ya no hace falta el gesto. */
+    introVideo.addEventListener("volumechange", function () {
+      if (!introVideo.muted && waitingForUnmuteGesture) {
+        waitingForUnmuteGesture = false;
+        removeIntroGestureListeners();
+      }
+    });
 
-    syncIntroSound();
     playIntroVideo();
   }
 
@@ -482,7 +508,7 @@
     const promoDetail = document.getElementById("of-promo-detail");
     const PROMO_DETAILS = {
       "Regalo Musical · $15.000": "Canción + cuadro A4 con foto y QR + 5 imanes + tarjeta de dedicatoria.",
-      "Recuerdos Impresos · $10.000": "10 fotos impresas de 10 × 15 cm."
+      "Recuerdos Impresos · $10.000": "100 fotos impresas de 10 × 15 cm."
     };
     const DRAFT_KEY = "printheo-lead-draft-v2";
     let saveTimer = null;

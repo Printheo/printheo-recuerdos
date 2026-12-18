@@ -131,13 +131,17 @@ Al entrar a la página, lo primero que aparece bajo la cabecera es el video publ
 
 - Vertical **1080 × 1920**, 30 fps, H.264 + AAC estéreo, **32 s** y **8,2 MB** (el original
   entregado pesaba 187 MB; se optimizó para web).
-- **Se reproduce automáticamente** al cargar la página, silenciado (los navegadores no
-  permiten autoplay con sonido). El botón **“Activar sonido”** lo desmutea y **“Saltar
-  video”** lo detiene y deja ver el resto de la página; `Escape` también lo cierra cuando
-  el foco está dentro de la sección.
-- Usa controles nativos, `playsinline` y `preload="auto"`. Si el navegador bloquea el
-  autoplay (p. ej. ahorro de batería en iPhone), quedan la portada y los controles para
-  iniciarlo a mano.
+- **Se reproduce automáticamente con sonido** al cargar la página: primero intenta
+  `play()` sin silenciar. No hay botón de sonido.
+- Si el navegador bloquea el autoplay con audio (política habitual en Chrome, Safari e
+  iOS), arranca en silencio y **activa el sonido solo con el primer gesto**: clic,
+  toque, tecla, rueda o desplazamiento. El botón **“Saltar video”** no dispara ese
+  desmuteo: detiene el video y deja ver el resto de la página. `Escape` también lo cierra
+  cuando el foco está dentro de la sección.
+- Usa controles nativos, `playsinline` y `preload="auto"`. Si el navegador bloquea incluso
+  el autoplay silenciado (p. ej. ahorro de batería en iPhone), quedan la portada y los
+  controles; el primer gesto también inicia la reproducción con sonido.
+- El marco 9:16 se adapta al ancho disponible para no desbordar en pantallas angostas.
 - Con `prefers-reduced-motion: reduce` no se inicia automáticamente.
 - Al cerrarlo, el enlace “ir al inicio” pasa a apuntar al hero para que siga funcionando.
 
@@ -152,8 +156,7 @@ La página ya está publicada, pero estos puntos conviene resolverlos antes de d
 - [ ] Activar el envío del formulario: pegar una clave de **Web3Forms** en
       `ORDER_CONFIG.web3formsKey` (`script.js`) o completar la activación de
       **FormSubmit** con el primer envío (ver sección 5).
-- [ ] Confirmar si la **Promoción 2** debe decir **10 fotografías** (como pide el brief)
-      o **100 fotografías** (como aparece en la web actual `printheo-recuerdos.titoxi.chatgpt.site`).
+- [x] **Promoción 2** confirmada con **100 fotografías** de 10 × 15 cm por $10.000 CLP.
 - [ ] Confirmar si se mantienen solo las **2 promociones** del brief o se agregan los
       planes de “Historia premium” de la web actual.
 - [ ] Reemplazar las fotografías de stock por fotos reales de productos y clientes
@@ -178,7 +181,8 @@ Esta versión usa la **oferta de Navidad autorizada**:
 
 - **Regalo Musical** por **$15.000 CLP** (antes $19.990), con canción, cuadro A4 con QR,
   5 imanes y dedicatoria.
-- **Recuerdos Impresos** por $10.000 CLP, con **10 fotografías de 10 × 15 cm**.
+- **Recuerdos Impresos** por $10.000 CLP, con **100 fotografías de 10 × 15 cm**
+  (cantidad confirmada; coincide con la web actual).
 
 Si quieres volver al precio anterior o migrar los planes de la web actual, hay que
 cambiarlo en `index.html` (tarjetas, formulario y JSON-LD) y confirmarlo antes de publicar.
@@ -329,9 +333,10 @@ Ya están incluidos:
 - **Video de cada muestra:** atributos `data-video`, `data-youtube`, `data-poster`,
   `data-title`, `data-subtitle`, `data-description` y `data-duration` en `index.html`.
 - **Video de bienvenida:** `section.intro-video` en `index.html`, estilos `.intro-video*`
-  en `styles.css` y lógica de autoplay, sonido y cierre en `script.js` (bloque
-  “Video de bienvenida”). Para reemplazarlo, sustituye `assets/video/publicidad-navidad.mp4`
-  y `assets/images/video-promo-poster.jpg` manteniendo el formato vertical.
+  en `styles.css` y lógica de autoplay con fallback de sonido y cierre en `script.js`
+  (bloque “Video de bienvenida”). Para reemplazarlo, sustituye
+  `assets/video/publicidad-navidad.mp4` y `assets/images/video-promo-poster.jpg`
+  manteniendo el formato vertical.
 - **Formulario:** campos en `#order-form` (`index.html`) y lógica en `script.js`
   (validación, borrador, código de pedido y envío).
 
@@ -351,8 +356,10 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
   «Hola, quiero conocer las promociones navideñas de Printheo Recuerdos».
 - 4 enlaces `mailto:` al correo **regala.cancion.vida@gmail.com**.
 - Precios y cantidades exactos: **$15.000** (oferta de Navidad, antes $19.990: 1 canción,
-  cuadro A4 con QR, 5 imanes, dedicatoria) y **$10.000** (10 fotos de 10 × 15 cm).
-  Sin rastros de 100 fotos, $29.990 ni otros transportistas.
+  cuadro A4 con QR, 5 imanes, dedicatoria) y **$10.000** (100 fotos de 10 × 15 cm).
+  Sin rastros de $29.990, planes premium ni otros transportistas.
+- Promoción 2 con **100 fotografías** en la tarjeta visible, la etiqueta de la imagen,
+  la meta description, el JSON-LD y el detalle dinámico del formulario.
 - 8 anclas internas (`#inicio`, `#promociones`, `#como-funciona`, `#canciones`,
   `#envios`, `#preguntas`, `#contacto`, `#contenido`), todas con destino existente.
 - Sin IDs duplicados y sin referencias `aria-*` rotas.
@@ -370,14 +377,18 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
 
 ### Video de bienvenida
 
-- Al cargar la página el video arranca solo, silenciado, en 1080 × 1920 y con 32,1 s de
-  duración. **Activar sonido** lo desmutea y el botón pasa a **Silenciar**; los controles
-  nativos reflejan el estado.
-- **Saltar video** pausa, reinicia, oculta la sección y mueve el foco al hero; `Escape`
-  hace lo mismo cuando el foco está dentro de la sección. Después de cerrar, el enlace
-  “ir al inicio” sigue llevando al hero.
-- Revisado a 1440, 900, 768, 390 y 320 px: los botones de sonido y de saltar quedan
-  visibles al entrar, el marco no se sale de la pantalla y no hay desbordamiento horizontal.
+- Al cargar la página el video arranca solo, en 1080 × 1920 y con 32,1 s de duración.
+  Se probaron los dos caminos: con autoplay permitido inicia con sonido (`muted = false`);
+  simulando el rechazo del primer `play()` arranca silenciado y se desmutea con el primer
+  `pointerdown`, `keydown` o `scroll`. No queda botón de sonido.
+- El `pointerdown` sobre **Saltar video** no desmutea; el clic cierra el video. `Escape`
+  también lo cierra. En ambos casos pausa, reinicia, oculta la sección, mueve el foco al
+  hero y le traspasa `id="inicio"`; el enlace “ir al inicio” sigue funcionando.
+- Si el usuario desmutea desde los controles nativos, se retira el desmuteo automático
+  pendiente para no sobrescribir su elección.
+- Revisado a 1440 × 900, 768 × 1024, 390 × 844, 320 × 568 y 320 × 1200: solo queda el
+  botón **Saltar video** alineado a la derecha; el marco 9:16 se adapta al ancho, no se
+  sale de la pantalla y no hay desbordamiento horizontal.
 - Archivo optimizado de 8,2 MB (original: 187 MB), 32 s, H.264/AAC con `faststart`.
 
 ### Archivos y multimedia
@@ -424,7 +435,8 @@ Revisión hecha en navegador Chromium con servidor local (`http://127.0.0.1:8080
 ### Pendiente de probar / completar
 
 - Prueba final en un **Android real** y un **iPhone real** (solo se emuló el ancho).
-  Incluye comprobar el autoplay silenciado y el botón de sonido del video en ambos.
+  Incluye comprobar el autoplay con sonido, el desmuteo al primer gesto cuando el
+  navegador bloquea el audio y el botón **Saltar video** en ambos.
 - Medición de rendimiento (Core Web Vitals) en un servidor real.
 - Muestras **07**.
 - Datos definitivos de envío, fotos reales y, opcionalmente, un dominio propio.
